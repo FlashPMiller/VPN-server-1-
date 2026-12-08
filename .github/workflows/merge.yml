@@ -17,40 +17,27 @@ jobs:
 
       - name: Download and merge configs
         run: |
-          python3 -c '
-          import urllib.request
+          echo "#profile-title: GitHub_VPN" > all_configs.txt
+          echo "#profile-update-interval: 6" >> all_configs.txt
+          
+          urls=(
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_SS%2BAll_RUS.txt"
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_SS_WEAK_DPI_RUS.txt"
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS.txt"
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS_mobile.txt"
+          )
 
-          urls = [
-              "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_SS%2BAll_RUS.txt",
-              "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_SS_WEAK_DPI_RUS.txt",
-              "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS.txt",
-              "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS_mobile.txt"
-          ]
+          for url in "${urls[@]}"; do
+            curl -sL "$url" >> raw_temp.txt || true
+            echo "" >> raw_temp.txt
+          done
 
-          configs = []
-          for u in urls:
-              try:
-                  req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
-                  with urllib.request.urlopen(req, timeout=15) as resp:
-                      text = resp.read().decode("utf-8", errors="ignore")
-                      for line in text.splitlines():
-                          line = line.strip()
-                          if line and not line.startswith("#") and not line.startswith("//"):
-                              configs.append(line)
-              except Exception as e:
-                  print(f"Ошибка при скачивании {u}: {e}")
-
-          unique_configs = list(dict.fromkeys(configs))
-          header = "#profile-title: Miller_VPN_Server1\n#profile-update-interval: 1\n"
-
-          with open("vpn_configs.txt", "w", encoding="utf-8") as f:
-              f.write(header + "\n".join(unique_configs) + "\n")
-          print(f"Успешно сохранено серверов: {len(unique_configs)}")
-          '
+          grep -E '^[a-zA-Z0-9+.-]+://' raw_temp.txt | tr -d '\r' | awk '!seen[$0]++' >> all_configs.txt
+          rm -f raw_temp.txt
 
       - name: Commit and push merged file
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add all_configs.txt
+          git add vpn_configs.txt
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update configs" && git push)
