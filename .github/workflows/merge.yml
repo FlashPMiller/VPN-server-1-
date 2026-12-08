@@ -2,7 +2,7 @@ name: Update Merged Subscription
 
 on:
   schedule:
-    - cron: '0 */1 * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
       - name: Download and merge configs
         run: |
           echo "#profile-title: GitHub_VPN" > vpn_configs.txt
-          echo "#profile-update-interval: 6" >> vpn_configs.txt
+          echo "#profile-update-interval: 1" >> vpn_configs.txt
           
           urls=(
             "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_SS%2BAll_RUS.txt"
