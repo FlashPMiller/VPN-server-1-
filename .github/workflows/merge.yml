@@ -1,8 +1,14 @@
+
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/Vless-Reality-White-Lists-Rus-Mobile.txt"
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/WHITE-CIDR-RU-all.txt"
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/WHITE-CIDR-RU-checked.txt"
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/WHITE-SNI-RU-all.txt"
+
 name: Update Merged Subscription
 
 on:
   schedule:
-    - cron: '0 */1 * * *'
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -27,13 +33,33 @@ jobs:
             "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS_mobile.txt"
           )
 
+          > raw_temp.txt
+
           for url in "${urls[@]}"; do
-            curl -sL "$url" >> raw_temp.txt || true
+            content=$(curl -sL "$url" | tr -d '\r')
+            if [ -z "$content" ]; then
+              echo "Пустой ответ от: $url"
+              continue
+            fi
+
+            # Если в файле нет '://', пробуем декодировать из Base64
+            if ! echo "$content" | grep -q "://"; then
+              decoded=$(echo "$content" | base64 -d 2>/dev/null || true)
+              if echo "$decoded" | grep -q "://"; then
+                content="$decoded"
+              fi
+            fi
+
+            echo "$content" >> raw_temp.txt
             echo "" >> raw_temp.txt
           done
 
-          grep -E '^[a-zA-Z0-9+.-]+://' raw_temp.txt | tr -d '\r' | awk '!seen[$0]++' >> vpn_configs.txt
+          # Извлекаем все строки с протоколами (vless, vmess, ss, trojan, hysteria2, tuic и др.)
+          grep -E '^[a-zA-Z0-9+.-]+://' raw_temp.txt | awk '!seen[$0]++' >> vpn_configs.txt || true
           rm -f raw_temp.txt
+
+          echo "Итого строк в файле (включая 2 заголовка):"
+          wc -l vpn_configs.txt
 
       - name: Commit and push merged file
         run: |
