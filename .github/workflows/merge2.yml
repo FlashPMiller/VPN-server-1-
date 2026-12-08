@@ -1,0 +1,43 @@
+name: Update Merged Subscription
+
+on:
+  schedule:
+    - cron: '0 */1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download and merge configs
+        run: |
+          echo "#profile-title: GitHub_VPN" > vpn_white_list.txt
+          echo "#profile-update-interval: 6" >> vpn_white_list.txt
+          
+          urls=(
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/Vless-Reality-White-Lists-Rus-Mobile.txt"
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/WHITE-CIDR-RU-all.txt"
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/WHITE-CIDR-RU-checked.txt"
+            "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/WHITE-SNI-RU-all.txt"
+          )
+
+          for url in "${urls[@]}"; do
+            curl -sL "$url" >> raw_temp.txt || true
+            echo "" >> raw_temp.txt
+          done
+
+          grep -E '^[a-zA-Z0-9+.-]+://' raw_temp.txt | tr -d '\r' | awk '!seen[$0]++' >> all_configs.txt
+          rm -f raw_temp.txt
+
+      - name: Commit and push merged file
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add vpn_white_list.txt
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update configs" && git push)
