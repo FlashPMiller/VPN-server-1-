@@ -1,4 +1,4 @@
-#profile-title: GitHub_VPN
+#profile-title: Miller_VPN_Server_1
 #profile-update-interval: 6
 hysteria2://93cd9d9c-5cb8-4377-8604-0c366d424282@131.123.42.245:443?sni=bg.santexsaratov.com&fp=firefox&alpn=h3#%F0%9F%87%A7%F0%9F%87%AC%20Bulgaria%2C%20Sofia%20%7C%20%5BBL%5D
 hysteria2://8f25ca56-090e-4a74-b7cd-89222a0bdfb0@141.98.164.131:443?sni=media.embrofree.org#%F0%9F%87%A8%F0%9F%87%A6%20Canada%2C%20Toronto%20%7C%20%F0%9F%8C%90%20%7C%20%5BBL%5D
