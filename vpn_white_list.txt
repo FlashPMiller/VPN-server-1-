@@ -1,2 +1,0 @@
-#profile-title: GitHub_VPN
-#profile-update-interval: 6
