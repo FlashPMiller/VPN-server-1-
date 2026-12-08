@@ -43,7 +43,7 @@ jobs:
           unique_configs = list(dict.fromkeys(configs))
           header = "#profile-title: Miller_VPN_Server1\n#profile-update-interval: 1\n"
 
-          with open("all_configs.txt", "w", encoding="utf-8") as f:
+          with open("vpn_configs.txt", "w", encoding="utf-8") as f:
               f.write(header + "\n".join(unique_configs) + "\n")
           print(f"Успешно сохранено серверов: {len(unique_configs)}")
           '
