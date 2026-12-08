@@ -49,7 +49,7 @@ jobs:
           done
 
           # Извлекаем все строки с протоколами (vless, vmess, ss, trojan, hysteria2, tuic и др.)
-          grep -E '^[a-zA-Z0-9+.-]+://' raw_temp.txt | awk '!seen[$0]++' >> vpn_configs.txt || true
+          grep -E '^[a-zA-Z0-9+.-]+://' raw_temp.txt | awk '!seen[$0]++' >> vpn_whitelist.txt || true
           rm -f raw_temp.txt
 
           echo "Итого строк в файле (включая 2 заголовка):"
