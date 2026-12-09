@@ -17,8 +17,8 @@ jobs:
 
       - name: Download and merge configs
         run: |
-          echo "#profile-title: GitHub_VPN" > vpn_configs.txt
-          echo "#profile-update-interval: 1" >> vpn_configs.txt
+          echo "#profile-title: GitHub_VPN" > vpn_configs4.txt
+          echo "#profile-update-interval: 1" >> vpn_configs4.txt
           
           urls=(
             "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/refs/heads/main/output/vless.txt"
@@ -46,7 +46,7 @@ jobs:
           done
 
           # Извлекаем все строки с протоколами (vless, vmess, ss, trojan, hysteria2, tuic и др.)
-          grep -E '^[a-zA-Z0-9+.-]+://' raw_temp.txt | awk '!seen[$0]++' >> vpn_configs.txt || true
+          grep -E '^[a-zA-Z0-9+.-]+://' raw_temp.txt | awk '!seen[$0]++' >> vpn_configs4.txt || true
           rm -f raw_temp.txt
 
           echo "Итого строк в файле (включая 2 заголовка):"
@@ -56,5 +56,5 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add vpn_configs.txt
+          git add vpn_configs4.txt
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update configs" && git push)
