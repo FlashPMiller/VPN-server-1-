@@ -18,7 +18,7 @@ jobs:
       - name: Download and merge configs
         run: |
           echo "#profile-title: GitHub_VPN" > vpn_whitelist.txt
-          echo "#profile-update-interval: 6" >> vpn_whitelist.txt
+          echo "#profile-update-interval: 1" >> vpn_whitelist.txt
           
           urls=(
             "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/Vless-Reality-White-Lists-Rus-Mobile.txt"
