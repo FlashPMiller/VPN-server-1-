@@ -21,9 +21,6 @@ jobs:
           echo "#profile-update-interval: 1" >> vpn_configs5.txt
           
           urls=(
-            "https://raw.githubusercontent.com/VOID-Anonymity/V.O.I.D-VPN_Bypass/refs/heads/main/url_work.txt"
-            "https://raw.githubusercontent.com/flaafix/AetrisVPN-black-list/refs/heads/main/configs.txt"
-            "https://raw.githubusercontent.com/kort0881/vpn-vless-configs-russia/refs/heads/main/output/vless.txt"
             "https://raw.githubusercontent.com/luxxuria/harvester/refs/heads/main/ping_tested.txt"
             "https://raw.githubusercontent.com/luxxuria/harvester/refs/heads/main/speed_tested.txt"
           )
